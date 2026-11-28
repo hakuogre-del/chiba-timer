@@ -81,7 +81,7 @@ body[data-mode="h24"] .round,body[data-mode="h24"] .elapsed,body[data-mode="h24"
 body[data-mode="h24"] .controls {position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));margin:0;z-index:5;pointer-events:auto}
 body[data-mode="h24"] .controls #start {min-width:84px;min-height:44px;padding:10px 18px;font-size:14px;background:rgba(16,25,34,.72);border:1px solid rgba(220,232,240,.45);color:#eef4f7}
 body[data-mode="h24"] .controls #start:hover,body[data-mode="h24"] .controls #start:focus-visible {background:#25506b}
- #wallClock{position:fixed;left:20px;top:76px;z-index:4;padding:3px 10px;background:#000b;border-radius:5px;color:white;font:700 clamp(26px,3.2vw,60px)/1.1 sans-serif;pointer-events:none} </style></head><body data-kind="chiba"><div id="wallClock" aria-label="現在時刻"></div><video id="video" muted playsinline loop preload="auto"></video><div class="scrim"></div><header><strong>HYROX TRAINING CLUB <small id="headSub">千葉店デモ　4分×12</small></strong><button id="mode">モード変更</button><button id="sound">音テスト</button><button id="namesBtn" hidden>名前</button><button id="introBtn">演出 ON</button><button id="edit">目安を編集</button><button id="print">記録シート</button><button id="full">全画面</button></header><main><section class="timer"><div class="round"><span id="roundWord">ROUND</span> <strong id="round">1</strong> / <span id="roundTotal">12</span></div><div id="station" class="station"></div><div id="clock" class="clock">4:00</div><div id="phase" class="phase">準備<small>運動開始まで 0:30</small></div><div id="tiers" class="tiers"></div><div id="nextup" class="nextup"></div><div id="rotate" class="rotate">4分ごとに時計回りでとなりの番号へ（⑫の次は①）<small>表示の種目は①からスタートした人の種目です</small></div><div id="elapsed" class="elapsed">経過 0:00 ／ 全体 48:00</div><div class="bar"><i id="bar"></i></div><div id="pips" class="pips"></div><div class="controls"><button id="reset">リセット</button><button id="start">スタート</button><button id="skip">次のラウンド</button></div><div id="guide" class="guide"></div></section><aside class="scores"><h2 id="panelTitle"></h2><div id="panelLead" class="scorelead"></div><div id="scoreRows" class="scorerows"></div><div id="scoreFoot" class="scorefoot"></div></aside></main><div id="ring" aria-hidden="true"><svg id="ringSvg"></svg><div id="ringNodes"></div><div id="ringNames"></div></div><div id="gate" class="gate"><article><h1>HYROX 60サーキット</h1><p>店舗を選んでください。音を有効にするため、画面をタップしてください。</p><div class="modes"><button class="modebtn" data-mode="h60"><b>千葉</b><span>HYROX 60サーキット</span><i>運動3分 → 移動30秒 × 11、最終ラウンドは運動3分</i></button><button class="modebtn" data-mode="h24"><b>千葉</b><span>24時間サーキット</span><i>4分ごとにブザー。停止・再開できます。</i></button><button class="modebtn" data-mode="katsudoki"><b>勝どき</b><span>HYROX 60サーキット</span><i>運動3分 → 移動30秒 × 11、最終ラウンドは運動3分</i></button></div><p>開始前に「音テスト」で音量を確認してください。音楽は別の入力から再生します。</p></article></div><div id="flash"></div><div id="toast" role="status"></div><dialog id="settings"><h2 id="dlgTitle">種目ごとの目安と点数</h2><p id="dlgLead"></p><div id="editHead" class="editrow"><label>種目名</label><span>目安</span><span>点数</span><span>単位</span><span>倍率</span></div><div id="editRows"></div><div id="error" role="alert"></div><div class="dlgbuttons"><button id="save">保存して閉じる</button><button id="cancel">キャンセル</button><button id="restore">初期値に戻す</button><button id="export">設定を書き出す</button><button id="import">設定を読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></dialog><dialog id="nameOne"><h2 id="nameOneTitle"></h2><p id="nameOneLead">ここからスタートする人の名前を入れてください。</p><input id="nameOneInput" maxlength="16" placeholder="名前" autocomplete="off"><div class="dlgbuttons"><button id="nameOneOk">決定</button><button id="nameOneDel">消す</button><button id="nameOneCancel">キャンセル</button></div></dialog><dialog id="namesDlg"><h2>参加者の名前</h2><p>スタートする番号の横に名前を入れてください（空欄のままでもOK）。残り30秒になると、名前が時計回りでとなりの番号へ動きます。名前は保存されず、タイマーをリセットすると消えます。</p><div id="namesRows" class="namesrows"></div><div class="dlgbuttons"><button id="namesSave">保存して閉じる</button><button id="namesClear">全部消す</button><button id="namesCancel">キャンセル</button></div></dialog><div id="intro" aria-hidden="true"><video id="inVid" playsinline preload="auto"></video><button id="inSkip">演出をとばしてスタート</button></div><script id="introData" type="application/json">"__PUBLIC_INTRO__"</script><script id="scoreDefaults" type="application/json">[
+ #wallClock{position:fixed;left:20px;top:76px;z-index:4;padding:3px 10px;background:#000b;border-radius:5px;color:white;font:700 clamp(26px,3.2vw,60px)/1.1 sans-serif;pointer-events:none} </style></head><body data-kind="chiba"><div id="wallClock" aria-label="現在時刻"></div><video id="video" muted playsinline loop preload="auto"></video><div class="scrim"></div><header><strong>HYROX TRAINING CLUB <small id="headSub">千葉店デモ　4分×12</small></strong><button id="mode">モード変更</button><button id="sound">音テスト</button><button id="namesBtn" hidden>名前</button><button id="introBtn">演出 ON</button><button id="edit">目安を編集</button><button id="print">記録シート</button><button id="full">全画面</button></header><main><section class="timer"><div class="round"><span id="roundWord">ROUND</span> <strong id="round">1</strong> / <span id="roundTotal">12</span></div><div id="station" class="station"></div><div id="clock" class="clock">4:00</div><div id="phase" class="phase">準備<small>運動開始まで 0:30</small></div><div id="tiers" class="tiers"></div><div id="nextup" class="nextup"></div><div id="rotate" class="rotate">4分ごとに時計回りでとなりの番号へ（⑫の次は①）<small>表示の種目は①からスタートした人の種目です</small></div><div id="elapsed" class="elapsed">経過 0:00 ／ 全体 48:00</div><div class="bar"><i id="bar"></i></div><div id="pips" class="pips"></div><div class="controls"><button id="reset">リセット</button><button id="start">スタート</button><button id="skip">次のラウンド</button></div><div id="guide" class="guide"></div></section><aside class="scores"><h2 id="panelTitle"></h2><div id="panelLead" class="scorelead"></div><div id="scoreRows" class="scorerows"></div><div id="scoreFoot" class="scorefoot"></div></aside></main><div id="ring" aria-hidden="true"><svg id="ringSvg"></svg><div id="ringNodes"></div><div id="ringNames"></div></div><div id="gate" class="gate"><article><h1>HYROX 60サーキット</h1><p>店舗を選んでください。音を有効にするため、画面をタップしてください。</p><div class="modes"><button class="modebtn" data-mode="h60"><b>千葉</b><span>HYROX 60サーキット</span><i>運動3分 → 移動30秒 × 11、最終ラウンドは運動3分</i></button><button class="modebtn" data-mode="h24"><b>千葉</b><span>24時間サーキット</span><i>4分ごとにブザー。停止・再開できます。</i></button><button class="modebtn" data-mode="katsudoki"><b>勝どき</b><span>HYROX 60サーキット</span><i>運動3分 → 移動30秒 × 11、最終ラウンドは運動3分</i></button><button class="modebtn" data-mode="katsudoki14"><b>勝どき 14人用</b><span>HYROX 60サーキット 14ラウンド</span><i>運動3分 → 移動30秒 × 13、最終ラウンドは運動3分</i></button></div><p>開始前に「音テスト」で音量を確認してください。音楽は別の入力から再生します。</p></article></div><div id="flash"></div><div id="toast" role="status"></div><dialog id="settings"><h2 id="dlgTitle">種目ごとの目安と点数</h2><p id="dlgLead"></p><div id="editHead" class="editrow"><label>種目名</label><span>目安</span><span>点数</span><span>単位</span><span>倍率</span></div><div id="editRows"></div><div id="error" role="alert"></div><div class="dlgbuttons"><button id="save">保存して閉じる</button><button id="cancel">キャンセル</button><button id="restore">初期値に戻す</button><button id="export">設定を書き出す</button><button id="import">設定を読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></dialog><dialog id="nameOne"><h2 id="nameOneTitle"></h2><p id="nameOneLead">ここからスタートする人の名前を入れてください。</p><input id="nameOneInput" maxlength="16" placeholder="名前" autocomplete="off"><div class="dlgbuttons"><button id="nameOneOk">決定</button><button id="nameOneDel">消す</button><button id="nameOneCancel">キャンセル</button></div></dialog><dialog id="namesDlg"><h2>参加者の名前</h2><p>スタートする番号の横に名前を入れてください（空欄のままでもOK）。残り30秒になると、名前が時計回りでとなりの番号へ動きます。名前は保存されず、タイマーをリセットすると消えます。</p><div id="namesRows" class="namesrows"></div><div class="dlgbuttons"><button id="namesSave">保存して閉じる</button><button id="namesClear">全部消す</button><button id="namesCancel">キャンセル</button></div></dialog><div id="intro" aria-hidden="true"><video id="inVid" playsinline preload="auto"></video><button id="inSkip">演出をとばしてスタート</button></div><script id="introData" type="application/json">"__PUBLIC_INTRO__"</script><script id="scoreDefaults" type="application/json">[
   {
     "id": "bike",
     "name": "Bike",
@@ -209,7 +209,7 @@ function validateScores(value){
 }
 
 const $=id=>document.getElementById(id);
-const CIRCLED=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫'];
+const CIRCLED=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭'];
 const P5='1,2,3,4,5',BP='1,2,3,4,5.5,7,8.5,10',RUNGOAL='A＝川の右側／B＝川の左側';
 
 /* ── モード定義。勝どきの2つは変更前の映像付きタイマーの値をそのまま引き継いでいる ── */
@@ -268,6 +268,9 @@ const MODES={
    {name:'Run',min:3,goal:RUNGOAL,pts:'',unit:''}]}};
 /* テスト用：HYROX 60 と同じ仕組みで1種目2分（残り30秒で黄・10秒でオレンジ・3秒で赤） */
 MODES.katsudoki={...MODES.h60,head:'勝どき｜HYROX 60サーキット',progress:'hx-timer-katsudoki-progress-final3-v1',stations:MODES.h60.stations.map((s,i)=>({ ...s, ...({0:{name:'有酸素（バイク）',sub:''},3:{name:'有酸素（マイマウンテン）',sub:''},6:{name:'有酸素（マイマウンテン）',sub:''},9:{name:'有酸素（ステップ台）',sub:''}}[i]||{}) }))};
+/* 勝どき 14人用（11/28）：勝どき12の⑤スレッドプルのあとと⑪サンドバッグランジのあとに有酸素（トレッドミル）を足した14ラウンド。時間は同じ（運動3分→移動30秒、最終ラウンドは運動3分） */
+MODES.katsudoki14={...MODES.katsudoki,head:'勝どき｜HYROX 60サーキット　14人用',progress:'hx-timer-katsudoki14-progress-v1',
+ stations:(()=>{const a=MODES.katsudoki.stations.map(s=>({...s})),tm=()=>({...a[3],name:'有酸素（トレッドミル）',sub:''});a.splice(5,0,tm());a.splice(12,0,tm());return a})()};
 MODES.h60t={...MODES.h60,key:'h60t',label:'HYROX 60 テスト',head:'HYROX 60 テスト　2分×12',
  guide:'テスト用：1種目2分 × 12ラウンド（全体24分）。本番（3分30秒）と同じカウントダウン<br>残り30秒で thirty seconds（黄）、残り10秒で ten seconds（オレンジ）、3秒前から three・two・one（赤）、ブザーで次の種目の2:00へ<br>スペース：開始／停止　N：次　F：全画面',
  store:'hx-timer-h60t-v1',progress:'hx-timer-h60t-progress-v1',stations:MODES.h60.stations.map(s=>({...s,min:2}))};
@@ -362,14 +365,17 @@ function render(){
    名前は「スタートした番号」に入れる。ラウンドrでは、番号sからスタートした人は (s+r)%12 の番号にいる＝毎ラウンド時計回りに1つ進む */
 const CHIBA_LABELS=['バイク','スキーエルゴ','スレッドプッシュ','ラン','スレッドプル','バーピー','ラン','ローイング','ファーマーズ','ラン','ランジ','ウォールボール'];
 const KATSUDOKI_LABELS=CHIBA_LABELS.map((x,i)=>({0:'有酸素（バイク）',3:'有酸素（マイマウンテン）',6:'有酸素（マイマウンテン）',9:'有酸素（ステップ台）'}[i]||x));
+const KATSUDOKI14_LABELS=(()=>{const a=[...KATSUDOKI_LABELS];a.splice(5,0,'有酸素（トレッドミル）');a.splice(12,0,'有酸素（トレッドミル）');return a})();
 let RING_LABELS=CHIBA_LABELS;
+/* 輪の数＝種目名の数（12 または 14）。12のときは今までと同じ計算になる */
+function RN(){return RING_LABELS.length}
 const NAMES_KEY='hx-timer-h60-names-v1';
 let ringNames=Array(12).fill(''),ringKey='';
 /* 名前は保存しない（その回だけ）。リセットで消える。10/14に一度だけ保存していた版の名残を消す */
 try{localStorage.removeItem(NAMES_KEY)}catch(e){}
 function ringGeom(){const m=document.querySelector('main').getBoundingClientRect(),W=m.width,H=m.height;
  const narrow=W<760||H<420,d=narrow?Math.max(26,Math.min(W,H)*0.085):Math.max(34,Math.min(W,H)*0.075),rx=W*(H<420?0.34:narrow?0.30:0.34),ry=H*(H<420?0.27:narrow?0.34:0.315),cx=W/2,cy=H/2;
- const pts=Array.from({length:12},(_,k)=>{const th=-Math.PI/2+k*Math.PI/6,c=Math.cos(th),s=Math.sin(th);
+ const pts=Array.from({length:RN()},(_,k)=>{const th=-Math.PI/2+k*2*Math.PI/RN(),c=Math.cos(th),s=Math.sin(th);
   return{k,th,c,s,x:cx+rx*c,y:cy+ry*s}});
  return{m,W,H,d,rx,ry,cx,cy,pts}}
 /* 種目名と名前を置く場所：横の番号は外側の横、上下の番号は外側の上下 */
@@ -380,13 +386,13 @@ function ringSlot(p,d,nameH,labelH){const g=d*0.62+8;
  return{lab:{x:p.x,y:p.y+g,t:'translate(-50%,0)'},nam:{x:p.x,y:p.y+g+labelH+4,t:'translate(-50%,0)'}}}
 function ringBuild(G){const r=$('ring');Object.assign(r.style,{left:G.m.left+'px',top:G.m.top+'px',width:G.W+'px',height:G.H+'px'});
  const svg=$('ringSvg');let a='';
- for(let k=0;k<12;k++){const th=-Math.PI/2+(k+.5)*Math.PI/6,x=G.cx+G.rx*Math.cos(th),y=G.cy+G.ry*Math.sin(th);
+ for(let k=0;k<RN();k++){const th=-Math.PI/2+(k+.5)*2*Math.PI/RN(),x=G.cx+G.rx*Math.cos(th),y=G.cy+G.ry*Math.sin(th);
   const tx=-G.rx*Math.sin(th),ty=G.ry*Math.cos(th),L=Math.hypot(tx,ty),ux=tx/L,uy=ty/L,sz=Math.max(8,G.d*0.2);
   a+=`<polygon points="${x+ux*sz},${y+uy*sz} ${x-ux*sz*.6-uy*sz*.7},${y-uy*sz*.6+ux*sz*.7} ${x-ux*sz*.6+uy*sz*.7},${y-uy*sz*.6-ux*sz*.7}" fill="#3d8bff"/>`}
  svg.innerHTML=`<ellipse cx="${G.cx}" cy="${G.cy}" rx="${G.rx}" ry="${G.ry}" fill="none" stroke="#dfe7ee" stroke-width="3" stroke-dasharray="12 10" opacity=".85"/>`+a;
  const lh=parseFloat(getComputedStyle(document.body).fontSize);
- $('ringNodes').innerHTML=G.pts.map(p=>`<div class="rnode${(RING_LABELS[p.k]==='ラン'||RING_LABELS[p.k].startsWith('有酸素'))?' run':''}" data-k="${p.k}" style="left:${p.x}px;top:${p.y}px;width:${G.d}px;height:${G.d}px;font-size:${G.d*0.46}px">${p.k+1}</div><div class="rlabel${((p.k===3||p.k===9)&&RING_LABELS[p.k].startsWith('有酸素'))?' long-cardio':''}${(RING_LABELS[p.k]==='ラン'||RING_LABELS[p.k].startsWith('有酸素'))?' run':''}" data-k="${p.k}">${RING_LABELS[p.k]}</div>`).join('');
- $('ringNames').innerHTML=Array.from({length:12},(_,s)=>`<div class="rname" data-s="${s}"></div>`).join('')}
+ $('ringNodes').innerHTML=G.pts.map(p=>`<div class="rnode${(RING_LABELS[p.k]==='ラン'||RING_LABELS[p.k].startsWith('有酸素'))?' run':''}" data-k="${p.k}" style="left:${p.x}px;top:${p.y}px;width:${G.d}px;height:${G.d}px;font-size:${G.d*0.46}px">${p.k+1}</div><div class="rlabel${((RN()===12?(p.k===3||p.k===9):Math.abs(p.c)>0.4)&&RING_LABELS[p.k].startsWith('有酸素'))?' long-cardio':''}${(RING_LABELS[p.k]==='ラン'||RING_LABELS[p.k].startsWith('有酸素'))?' run':''}" data-k="${p.k}">${RING_LABELS[p.k]}</div>`).join('');
+ $('ringNames').innerHTML=Array.from({length:RN()},(_,s)=>`<div class="rname" data-s="${s}"></div>`).join('')}
 function nameOffset(){return round+(!M.clock24&&!done&&left<=30000&&round<roundCount()-1?1:0)}
 function ringRender(force){
  if(!M||!M.h60)return;const G=ringGeom();
@@ -400,7 +406,7 @@ function ringRender(force){
  for(const el of document.querySelectorAll('.rname')){const s=+el.dataset.s,nm=ringNames[s].trim();
   const idle=!running&&!done&&round===0&&left>=roundMs(0)-1;
   el.textContent=nm||'＋名前';el.classList.toggle('empty',!nm);el.style.display=!M.clock24&&(nm||idle)?'':'none';
-  const p=G.pts[(s+r)%12],sl=ringSlot(p,G.d,nameH,labelH).nam;
+  const p=G.pts[(s+r)%RN()],sl=ringSlot(p,G.d,nameH,labelH).nam;
   if(rebuilt)el.classList.add('jump');
   el.style.left=sl.x+'px';el.style.top=sl.y+'px';el.style.transform=sl.t;
   if(rebuilt){void el.offsetWidth;el.classList.remove('jump')}}
@@ -414,7 +420,7 @@ function namesOpen(){$('namesRows').innerHTML=RING_LABELS.map((l,k)=>`<label cla
 $('namesBtn').onclick=namesOpen;
 /* 番号・種目名・名前の札をタップ→その場所の名前を入力。今のラウンドでそこにいる人（＝スタート番号 (k-round)%12）の名前を書き換える */
 let nameOneS=-1;
-function nameOneOpen(k){const s=(k-nameOffset()+120)%12;nameOneS=s;
+function nameOneOpen(k){const s=(k-nameOffset()+RN()*10)%RN();nameOneS=s;
  $('nameOneTitle').textContent=(k+1)+'　'+RING_LABELS[k];
  $('nameOneLead').textContent=round===0?'ここからスタートする人の名前を入れてください。':'今ここにいる人の名前を入れてください（'+(s+1)+'番からスタートした人）。';
  $('nameOneInput').value=ringNames[s];$('nameOne').showModal();setTimeout(()=>$('nameOneInput').focus(),50)}
@@ -424,14 +430,14 @@ $('nameOneDel').onclick=()=>nameOneSet('');
 $('nameOneCancel').onclick=()=>$('nameOne').close();
 $('nameOneInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();nameOneSet($('nameOneInput').value)}});
 $('ring').addEventListener('click',e=>{if(M.clock24)return;const n=e.target.closest('.rnode,.rlabel,.rname');if(!n)return;
- let k;if(n.classList.contains('rname'))k=(+n.dataset.s+nameOffset())%12;else if(n.classList.contains('rlabel'))k=+n.dataset.k;else k=+n.dataset.k;
+ let k;if(n.classList.contains('rname'))k=(+n.dataset.s+nameOffset())%RN();else if(n.classList.contains('rlabel'))k=+n.dataset.k;else k=+n.dataset.k;
  if(Number.isFinite(k))nameOneOpen(k)});
 $('namesCancel').onclick=()=>$('namesDlg').close();
 $('namesClear').onclick=()=>{for(const i of $('namesRows').querySelectorAll('input'))i.value=''};
 $('namesSave').onclick=()=>{ringNames=[...$('namesRows').querySelectorAll('input')].map(i=>i.value.trim());
  $('namesDlg').close();ringRender(true)};
 function saveProgress(){if(!entered||M.clock24)return;try{localStorage.setItem(M.progress,JSON.stringify({round,left,done,savedAt:Date.now()}))}catch(e){}}
-function reset(){running=false;done=false;round=0;left=roundMs(0);marks.clear();if(typeof ringNames!=='undefined'){ringNames=Array(12).fill('');ringKey=''}render();saveProgress()}
+function reset(){running=false;done=false;round=0;left=roundMs(0);marks.clear();if(typeof ringNames!=='undefined'){ringNames=Array(RN()).fill('');ringKey=''}render();saveProgress()}
 
 /* ── 進行 ── */
 function advance(dt){if(!running)return;const before=left;left-=dt;const sig=signalsOf(round);
@@ -512,7 +518,7 @@ function validateStations(value,mode){
   return{name,min,goal,pts,unit}})}
 function applyMode(){
  document.body.dataset.kind=M.kind;
- if(M.h60)$('rotate').innerHTML=M.clock24?'4分ごとにブザー':'残り30秒で時計回りに移動（⑫の次は①）';document.body.dataset.mode=M.key;
+ if(M.h60)$('rotate').innerHTML=M.clock24?'4分ごとにブザー':'残り30秒で時計回りに移動（'+CIRCLED[roundCount()-1]+'の次は①）';document.body.dataset.mode=M.key;
  $('edit').hidden=!!M.noEdit;$('namesBtn').hidden=!!M.clock24;$('introBtn').hidden=!!M.clock24;$('reset').hidden=!!M.clock24;$('start').hidden=false;$('skip').hidden=!!M.clock24;document.body.classList.toggle('ringmode',!!M.h60);$('namesBtn').hidden=!M.h60||!!M.clock24;ringKey='';
  $('headSub').textContent=M.head;$('roundWord').textContent=M.word;$('skip').textContent=M.skip;
  $('guide').innerHTML=M.guide;$('panelTitle').innerHTML=M.panelTitle;$('panelLead').textContent=M.panelLead;
@@ -525,8 +531,8 @@ function restoreProgress(){try{const p=JSON.parse(localStorage.getItem(M.progres
 async function chooseMode(k){
  M=MODES[k];
  if(window.frameElement){window.frameElement.classList.toggle('project-chiba',k==='h60'||k==='h24');}
- RING_LABELS=k==='katsudoki'?KATSUDOKI_LABELS:CHIBA_LABELS;
- ringNames=Array(12).fill('');
+ RING_LABELS=k==='katsudoki14'?KATSUDOKI14_LABELS:k==='katsudoki'?KATSUDOKI_LABELS:CHIBA_LABELS;
+ ringNames=Array(RN()).fill('');
  if(M.kind==='chiba'){scores=structuredClone(DEFAULT_SCORES);try{const r=localStorage.getItem(M.store);if(r)scores=validateScores(JSON.parse(r))}catch(e){}}
  else{stations=M.stations.map(s=>({...s}));if(!M.noEdit)try{const r=localStorage.getItem(M.store);if(r)stations=validateStations(JSON.parse(r),M)}catch(e){}}
  applyMode();entered=true;$('gate').classList.add('hidden');
@@ -597,4 +603,4 @@ const bin=atob('__PUBLIC_VIDEO__');let bytes=new Uint8Array(bin.length);for(let 
 $('video').src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));bytes=null;
 applyMode();playVideo();
 try{const k=localStorage.getItem(LASTMODE);if(k&&MODES[k]){const b=document.querySelector('.modebtn[data-mode="'+k+'"]');if(b)b.autofocus=true}}catch(e){}
-</script><div id="offlineStatus" role="status" style="position:fixed;bottom:6px;left:6px;z-index:200;background:#122431;color:white;padding:7px 10px;border-radius:4px;font:14px sans-serif">オフライン保存を準備中…</div><script>(async()=>{const el=document.getElementById('offlineStatus');try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw Error('非対応');const parent=window.parent,base=parent.location.href;const registration=await parent.navigator.serviceWorker.register(new URL('./sw.js',base).href);await parent.navigator.serviceWorker.ready;const cache=await parent.caches.open('hyrox60-kachidoki-label-20261106-v2');if(!await cache.match(new URL('./app-template.txt',base).href)||!await cache.match(new URL('../index.html',base).href))throw Error('保存未完了');el.textContent='オフライン保存完了';setTimeout(()=>el.style.display='none',6000)}catch(e){el.textContent='オフライン保存を確認できません。通信を確認して開き直してください。'}})();</script></body></html>
+</script><div id="offlineStatus" role="status" style="position:fixed;bottom:6px;left:6px;z-index:200;background:#122431;color:white;padding:7px 10px;border-radius:4px;font:14px sans-serif">オフライン保存を準備中…</div><script>(async()=>{const el=document.getElementById('offlineStatus');try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw Error('非対応');const parent=window.parent,base=parent.location.href;const registration=await parent.navigator.serviceWorker.register(new URL('./sw.js',base).href);await parent.navigator.serviceWorker.ready;const cache=await parent.caches.open('hyrox60-kachidoki-label-20261128-v1');if(!await cache.match(new URL('./app-template.txt',base).href)||!await cache.match(new URL('../index.html',base).href))throw Error('保存未完了');el.textContent='オフライン保存完了';setTimeout(()=>el.style.display='none',6000)}catch(e){el.textContent='オフライン保存を確認できません。通信を確認して開き直してください。'}})();</script></body></html>
