@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音の鳴らし方の試験</title>
+<style>
+body{margin:0;padding:20px;background:#0b1620;color:#fff;font:18px/1.5 -apple-system,"Hiragino Sans",sans-serif}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:0 0 14px;color:#c9d6e0}
+a.t{display:block;max-width:640px;margin:0 0 10px;padding:14px 16px;border-radius:8px;background:#1f3a50;color:#fff;text-decoration:none}
+button{display:block;width:100%;max-width:640px;margin:10px 0;padding:22px 16px;font-size:22px;border:0;border-radius:8px;background:#2f6b3a;color:#fff}
+#st{max-width:640px;margin:12px 0;padding:10px 12px;background:#122431;border-radius:8px;font-size:15px;white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="menu">
+<h1>音の鳴らし方の試験（2回目）</h1>
+<p>A〜Dを1つずつ試してください。<br>毎回、①Apple Musicを流す ②下のどれかを開く ③緑の「試す」を押す、の順です。<br>音楽が止まらずにピッ（またはthree two one）が聞こえたものを教えてください。</p>
+<a class="t" href="?v=A">A　混ぜる設定＋ファイルの音でピッ</a>
+<a class="t" href="?v=B">B　短い音の設定（transient）＋前と同じ仕組みでピッ</a>
+<a class="t" href="?v=C">C　設定なし＋ファイルの音でピッ</a>
+<a class="t" href="?v=D">D　iPadの読み上げ機能で「three two one」</a>
+</div>
+<div id="test" hidden>
+<h1 id="ttl"></h1>
+<p>Apple Musicが流れていることを確かめてから押してください。</p>
+<button id="go">試す</button>
+<div id="st"></div>
+<p><a href="./" style="color:#9cc">← 一覧に戻る</a></p>
+</div>
+<script>
+const v=new URLSearchParams(location.search).get('v');
+const names={A:'A　混ぜる設定＋ファイルの音でピッ',B:'B　短い音の設定（transient）＋前と同じ仕組みでピッ',C:'C　設定なし＋ファイルの音でピッ',D:'D　iPadの読み上げ機能で「three two one」'};
+const st=m=>{document.getElementById('st').textContent+=m+'\n'};
+if(names[v]){document.getElementById('menu').hidden=true;document.getElementById('test').hidden=false;document.getElementById('ttl').textContent=names[v]}
+const a=navigator.audioSession;
+document.getElementById('go').onclick=async()=>{
+ try{
+  if(v==='A'){if(a)a.type='ambient';const s=new Audio('beep.mp3');await s.play();st('鳴らした（設定：'+(a?a.type:'未対応')+'）')}
+  if(v==='B'){if(a)a.type='transient';const C=window.AudioContext||window.webkitAudioContext;const ac=new C();await ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25);st('鳴らした（設定：'+(a?a.type:'未対応')+'）')}
+  if(v==='C'){const s=new Audio('beep.mp3');await s.play();st('鳴らした（設定：'+(a?a.type:'未対応')+'）')}
+  if(v==='D'){if(!('speechSynthesis'in window))return st('この端末は読み上げ機能なし');const u=new SpeechSynthesisUtterance('three, two, one');u.lang='en-US';speechSynthesis.speak(u);st('読み上げた')}
+ }catch(e){st('失敗：'+e.message)}
+};
+</script>
+</body>
+</html>
