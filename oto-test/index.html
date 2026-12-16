@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音楽が止まる原因の試験</title>
+<style>
+body{margin:0;padding:20px;background:#0b1620;color:#fff;font:18px/1.5 -apple-system,"Hiragino Sans",sans-serif}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:0 0 14px;color:#c9d6e0}
+button{display:block;width:100%;max-width:640px;text-align:left;margin:0 0 10px;padding:14px 16px;font-size:18px;border:0;border-radius:8px;background:#1f3a50;color:#fff}
+button.done{background:#2f6b3a}
+#st{max-width:640px;margin:12px 0;padding:10px 12px;background:#122431;border-radius:8px;font-size:15px;white-space:pre-line}
+video{width:160px;height:90px;background:#000;margin-right:8px}
+</style>
+</head>
+<body>
+<h1>音楽が止まる原因の試験</h1>
+<p>Apple Musicを流したまま、1から順に1つずつ押してください。<br>音楽が止まったら、その番号を教えてください。</p>
+<button id="b1">1　音の設定を「ambient（混ぜる）」にする</button>
+<button id="b2">2　音を鳴らす仕組みを作る（音は出さない）</button>
+<button id="b3">3　ピッと1回鳴らす</button>
+<button id="b4">4　音の入っていない動画を流す（背景の動画と同じ）</button>
+<button id="b5">5　音の入った動画を、消音で読み込む（演出の動画と同じ）</button>
+<button id="b6">6　音の入った動画を、音ありで流す（演出と同じ）</button>
+<div id="st">まだ何も押していません</div>
+<video id="v1" muted playsinline loop preload="none"></video><video id="v2" playsinline preload="none"></video>
+<script>
+const $=id=>document.getElementById(id);let ac=null;const log=[];
+function show(n,msg){log.push(n+'：'+msg);const a=navigator.audioSession;
+ $('st').textContent='音の設定：'+(a?a.type:'未対応')+'　仕組み：'+(ac?ac.state:'なし')+'\n'+log.join('\n');$('b'+n).classList.add('done')}
+$('b1').onclick=()=>{try{if(!navigator.audioSession)return show(1,'この端末は未対応');navigator.audioSession.type='ambient';show(1,'ambient にした')}catch(e){show(1,'失敗 '+e.message)}};
+$('b2').onclick=async()=>{try{const C=window.AudioContext||window.webkitAudioContext;ac=ac||new C();await ac.resume();show(2,'作った')}catch(e){show(2,'失敗 '+e.message)}};
+$('b3').onclick=async()=>{try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C()}await ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.2);show(3,'鳴らした')}catch(e){show(3,'失敗 '+e.message)}};
+$('b4').onclick=async()=>{try{const v=$('v1');v.src='noaudio.mp4';await v.play();show(4,'流した')}catch(e){show(4,'失敗 '+e.message)}};
+$('b5').onclick=()=>{try{const v=$('v2');v.muted=true;v.src='withaudio.mp4';v.preload='auto';v.load();show(5,'読み込んだ')}catch(e){show(5,'失敗 '+e.message)}};
+$('b6').onclick=async()=>{try{const v=$('v2');if(!v.src)v.src='withaudio.mp4';v.muted=false;v.volume=1;v.currentTime=0;await v.play();show(6,'流した')}catch(e){show(6,'失敗 '+e.message)}};
+</script>
+</body>
+</html>
