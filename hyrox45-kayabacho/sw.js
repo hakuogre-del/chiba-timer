@@ -1,4 +1,4 @@
-const CACHE='hyrox45-kayabacho-20261220-v1';
+const CACHE='hyrox45-kayabacho-20261220-v2';
 const FILES=['./','./index.html','./app-template.txt','./manifest.json','../index.html','../icon-192.png','../icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hyrox45-kayabacho-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
