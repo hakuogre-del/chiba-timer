@@ -272,7 +272,7 @@ MODES.katsudoki={...MODES.h60,head:'勝どき｜HYROX 60サーキット',progres
 MODES.katsudoki14={...MODES.katsudoki,head:'勝どき｜HYROX 60サーキット　14人用',progress:'hx-timer-katsudoki14-progress-v1',
  stations:(()=>{const a=MODES.katsudoki.stations.map(s=>({...s})),tm=()=>({...a[3],name:'有酸素（トレッドミル）',sub:''});a.splice(5,0,tm());a.splice(12,0,tm());return a})()};
 /* 茅場町 45分（11/28 羽空さんの決め：有酸素＋4種目を2周＝10ラウンド。①⑥が有酸素）。茅場町の有酸素はラン（バイクは使えない・12/20 小林さん）。運動3分 → 移動20秒 × 9、最終ラウンドは運動3分（本編33分）。移動の合図は twenty seconds */
-const AER={name:'ラン',sub:'本番1km'};
+const AER={name:'有酸素',sub:''};
 MODES.k45={...MODES.h60,key:'k45',moveMs:20000,head:'茅場町｜HYROX 45分',progress:'hx-timer-kayabacho10-progress-v1',store:'hx-timer-kayabacho10-v1',
  guide:'運動3分 → 移動20秒 × 9、最終ラウンドは運動3分（本編33分）<br>残り20秒で twenty seconds（黄）、3秒前から three・two・one（赤）、ベルで次の種目へ<br>スペース：開始／停止　N：次　F：全画面',
  stations:['A',1,2,4,5,'A',7,8,10,11].map(i=>({...(i==='A'?{...MODES.h60.stations[3],...AER}:MODES.h60.stations[i]),min:3+20/60}))};
@@ -373,7 +373,7 @@ function render(){
 
 /* ── HYROX 60：中央にタイマー、周りに12か所の順路と名前（10/14）──
    名前は「スタートした番号」に入れる。ラウンドrでは、番号sからスタートした人は (s+r)%12 の番号にいる＝毎ラウンド時計回りに1つ進む */
-const CHIBA_LABELS=['バイク','スキーエルゴ','スレッドプッシュ','ラン','スレッドプル','バーピー','ラン','ローイング','ファーマーズ','ラン','ランジ','ウォールボール'];const KAYA_AER='ラン';const KAYA10_LABELS=[KAYA_AER,'スキーエルゴ','スレッドプッシュ','スレッドプル','バーピー',KAYA_AER,'ローイング','ファーマーズ','ランジ','ウォールボール'];const KAYA8_LABELS=[KAYA_AER,'スキーエルゴ',KAYA_AER,'バーピー',KAYA_AER,'ローイング','ファーマーズ',KAYA_AER,'ランジ','ウォールボール'];
+const CHIBA_LABELS=['バイク','スキーエルゴ','スレッドプッシュ','ラン','スレッドプル','バーピー','ラン','ローイング','ファーマーズ','ラン','ランジ','ウォールボール'];const KAYA_AER='有酸素';const KAYA10_LABELS=[KAYA_AER,'スキーエルゴ','スレッドプッシュ','スレッドプル','バーピー',KAYA_AER,'ローイング','ファーマーズ','ランジ','ウォールボール'];const KAYA8_LABELS=[KAYA_AER,'スキーエルゴ',KAYA_AER,'バーピー',KAYA_AER,'ローイング','ファーマーズ',KAYA_AER,'ランジ','ウォールボール'];
 const KATSUDOKI_LABELS=CHIBA_LABELS.map((x,i)=>({0:'有酸素（バイク）',3:'有酸素（マイマウンテン）',6:'有酸素（マイマウンテン）',9:'有酸素（ステップ台）'}[i]||x));
 const KATSUDOKI14_LABELS=(()=>{const a=[...KATSUDOKI_LABELS];a.splice(5,0,'有酸素（トレッドミル）');a.splice(12,0,'有酸素（トレッドミル）');return a})();
 let RING_LABELS=CHIBA_LABELS;
@@ -613,4 +613,4 @@ const bin=atob('__PUBLIC_VIDEO__');let bytes=new Uint8Array(bin.length);for(let 
 $('video').src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));bytes=null;
 applyMode();playVideo();
 try{const k=localStorage.getItem(LASTMODE);if(k&&MODES[k]){const b=document.querySelector('.modebtn[data-mode="'+k+'"]');if(b)b.autofocus=true}}catch(e){}
-</script><div id="offlineStatus" role="status" style="position:fixed;bottom:6px;left:6px;z-index:200;background:#122431;color:white;padding:7px 10px;border-radius:4px;font:14px sans-serif">オフライン保存を準備中…</div><script>(async()=>{const el=document.getElementById('offlineStatus');try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw Error('非対応');const parent=window.parent,base=parent.location.href;const registration=await parent.navigator.serviceWorker.register(new URL('./sw.js',base).href);await parent.navigator.serviceWorker.ready;const cache=await parent.caches.open('hyrox45-kayabacho-20261223-v5');if(!await cache.match(new URL('./app-template.txt',base).href)||!await cache.match(new URL('../index.html',base).href))throw Error('保存未完了');el.textContent='オフライン保存完了';setTimeout(()=>el.style.display='none',6000)}catch(e){el.textContent='オフライン保存を確認できません。通信を確認して開き直してください。'}})();</script></body></html>
+</script><div id="offlineStatus" role="status" style="position:fixed;bottom:6px;left:6px;z-index:200;background:#122431;color:white;padding:7px 10px;border-radius:4px;font:14px sans-serif">オフライン保存を準備中…</div><script>(async()=>{const el=document.getElementById('offlineStatus');try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw Error('非対応');const parent=window.parent,base=parent.location.href;const registration=await parent.navigator.serviceWorker.register(new URL('./sw.js',base).href);await parent.navigator.serviceWorker.ready;const cache=await parent.caches.open('hyrox45-kayabacho-20261223-v6');if(!await cache.match(new URL('./app-template.txt',base).href)||!await cache.match(new URL('../index.html',base).href))throw Error('保存未完了');el.textContent='オフライン保存完了';setTimeout(()=>el.style.display='none',6000)}catch(e){el.textContent='オフライン保存を確認できません。通信を確認して開き直してください。'}})();</script></body></html>
