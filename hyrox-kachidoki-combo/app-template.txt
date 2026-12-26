@@ -480,16 +480,55 @@ function sfxOut(){if(sfx&&sfx.ctx===ac)return sfx.in;
  const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;
  const inp=ac.createGain(),post=ac.createGain();inp.gain.value=1;post.gain.value=OUT_GAIN;
  inp.connect(lim);lim.connect(post);post.connect(ac.destination);sfx={ctx:ac,in:inp,lim,post};return inp}
-async function audioReady(){try{for(const w of [window,window.parent]){try{if(w.navigator.audioSession)w.navigator.audioSession.type='ambient'}catch(e){}}if(!ac||ac.state==='closed'){let W=window;try{if(window.parent&&window.parent.AudioContext)W=window.parent}catch(e){}const C=W.AudioContext||W.webkitAudioContext;if(!C)return false;ac=new C({latencyHint:'interactive'})}if(ac.state!=='running')await ac.resume();return ac.state==='running'}catch(e){return false}}
-async function loadVoice(){if(!ac||ac.state!=='running')return false;try{for(const k of['thirty','ten','standby','three','two','one','half','bell','bellOne']){if(voice[k]||!VOICE[k])continue;const b=atob(VOICE[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);voice[k]=await ac.decodeAudioData(u.buffer)}voiceReady=true}catch(e){voiceReady=false}return voiceReady}
-async function audioOn(){const ok=await audioReady();if(ok)await loadVoice();return ok}
+/* 音の見張り（12/26）：iPad・iPhone は、画面を離れた・ほかのアプリが鳴った・出力先が変わったあとに、
+   音の出口（AudioContext）が止まったまま、または「動いている」のに無音になることがある。
+   ①スタート・音テスト・画面に戻ったあとの最初のタップで、出口を作り直す ②1秒ごとに動いているか確かめ、止まっていたら自動で戻す
+   ③自動で戻せないときは、画面にタップの案内を出す ④出口が止まっているあいだの合図は、予備の再生（audio 要素）で鳴らす */
+const AU={dirty:false,bad:0,lastT:-1,ctx:null};
+const auWait=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+function auWarn(on){const e=$('auWarn');if(e)e.style.display=on?'block':'none'}
+function acNew(){let W=window;try{if(window.parent&&window.parent.AudioContext)W=window.parent}catch(e){}const C=W.AudioContext||W.webkitAudioContext;if(!C)return false;
+ const old=ac;ac=null;sfx=null;if(old&&old.state!=='closed'){try{old.close().catch(()=>{})}catch(e){}}
+ ac=new C({latencyHint:'interactive'});AU.lastT=-1;return true}
+async function audioReady(renew){try{for(const w of [window,window.parent]){try{if(w.navigator.audioSession)w.navigator.audioSession.type='ambient'}catch(e){}}
+ if(renew||!ac||ac.state==='closed'){if(!acNew())return false}
+ if(ac.state!=='running')await auWait(ac.resume(),800);
+ const ok=!!ac&&ac.state==='running';if(ok){AU.dirty=false;AU.bad=0;auWarn(false)}return ok}catch(e){return false}}
+async function loadVoice(){let all=true;
+ for(const k of['thirty','ten','standby','three','two','one','half','bell','bellOne']){if(voice[k]||!VOICE[k])continue;
+  const dec=c=>{const b=atob(VOICE[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return c.decodeAudioData(u.buffer)};
+  try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;voice[k]=await dec(new OC(1,1,48000))}catch(e){try{voice[k]=await dec(ac)}catch(e2){all=false}}}
+ voiceReady=all;return all}
+async function audioOn(renew){const p=audioReady(renew);fbUnlock();const ok=await p;await loadVoice();return ok}
+/* 予備の再生。スタートなどのタップで1度だけ許可を取っておき、出口が止まっているあいだだけ使う */
+const FB={els:[],n:0,on:false,url:{}};
+function wavUrl(ch,rate){const n=ch.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),t=(o,x)=>{for(let i=0;i<x.length;i++)d.setUint8(o+i,x.charCodeAt(i))};
+ t(0,'RIFF');d.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);t(36,'data');d.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,ch[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function fbUnlock(){if(FB.on)return;
+ /* 音のまざり方を指定できない古い iPad では、音楽を止めてしまうので使わない */
+ if(!navigator.audioSession&&/iP(ad|hone|od)|Macintosh.*Mobile/.test(navigator.userAgent+(navigator.maxTouchPoints>1?' Mobile':'')))return;
+ try{const u=wavUrl(new Float32Array(2400),48000);let ok=0;for(let i=0;i<2;i++){const a=FB.els[i]||(FB.els[i]=new Audio());a.src=u;const p=a.play();if(p)p.then(()=>{if(++ok===2)FB.on=true}).catch(()=>{})}}catch(e){}}
+function fbPlay(k,gain,delay){const b=voice[k];if(!FB.on||!b)return false;
+ if(!FB.url[k]){const c=b.getChannelData(0),o=new Float32Array(c.length);let pk=0;for(let i=0;i<c.length;i++)pk=Math.max(pk,Math.abs(c[i]));const g=Math.min(gain,pk?.95/pk:1);for(let i=0;i<c.length;i++)o[i]=c[i]*g;FB.url[k]=wavUrl(o,b.sampleRate)}
+ const go=()=>{const a=FB.els[FB.n++%2];a.src=FB.url[k];const p=a.play();if(p)p.catch(()=>{})};if(delay)setTimeout(go,delay*1000);else go();return true}
+/* 1秒ごとの見張り。時計が進んでいなければ止まっているとみなす */
+setInterval(()=>{if(!entered||document.hidden||!ac)return;
+ if(AU.ctx!==ac){AU.ctx=ac;AU.lastT=-1}
+ const t=ac.currentTime,good=ac.state==='running'&&(AU.lastT<0||t>AU.lastT);AU.lastT=t;
+ if(good){AU.bad=0;auWarn(false);return}
+ AU.bad++;
+ if(AU.bad%5===3)audioOn(true);else if(ac.state!=='closed'){try{ac.resume().catch(()=>{})}catch(e){}}
+ if(AU.bad>=4){AU.dirty=true;auWarn(true)}},1000);
+/* 止まったあと・画面に戻ったあとの最初のタップやキーで作り直す */
+for(const ev of['pointerup','click','keydown'])window.addEventListener(ev,()=>{if(entered&&AU.dirty)audioOn(true)},true);
 function tone(f,d=.15,type='square',vol=.26,delay=0){if(!ac||ac.state!=='running')return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*SFX_GAIN,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(sfxOut());o.start(t);o.stop(t+d+.03);o.onended=()=>{o.disconnect();g.disconnect()}}
-function speak(k,delay=0){const b=voice[k];if(!ac||ac.state!=='running')return false;duck(k==='thirty'?2100:1700,delay);if(!b){tone(1180,.15,'square',.26,delay);return false}
+function speak(k,delay=0){const b=voice[k];if(!ac||ac.state!=='running')return fbPlay(k,VOICE_GAIN,delay);duck(k==='thirty'?2100:1700,delay);if(!b){tone(1180,.15,'square',.26,delay);return false}
  const t=ac.currentTime+delay,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=VOICE_GAIN;s.connect(g);g.connect(sfxOut());s.start(t);s.onended=()=>{s.disconnect();g.disconnect()};return true}
 const WORDS={10:M.clock24?'ten':'standby',3:'three',2:'two',1:'one'};
 function countdown(n){speak(WORDS[n])}
 function flash(){$('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),650)}
-function buzz(single=false){const b=single?voice.bellOne:voice.bell;if(ac&&ac.state==='running'&&b){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(sfxOut());s.start();s.onended=()=>{s.disconnect();g.disconnect()}}flash()}
+function buzz(single=false){const b=single?voice.bellOne:voice.bell;if(ac&&ac.state==='running'&&b){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(sfxOut());s.start();s.onended=()=>{s.disconnect();g.disconnect()}}else if(ac&&ac.state==='running')tone(740,single?.6:1.2,'square',.26);else fbPlay(single?'bellOne':'bell',1,0);flash()}
 
 function duck(){} function musLink(){} function musPauseNow(){} function musRewire(){}
 
@@ -662,7 +701,7 @@ function advance(dt){if(!running)return;if(M.combo)return comboAdvance(dt);const
  if(left<=0){if(round<roundCount()-1){round++;left+=roundMs(round);marks.clear();buzz(true)}else{left=0;done=true;running=false;buzz();musLink();saveProgress()}}render()}
 function sync24(){const now=new Date(),ms=((now.getHours()*60+now.getMinutes())%4)*60000+now.getSeconds()*1000+now.getMilliseconds();left=240000-ms;round=0}
 setInterval(()=>{if(!running)return;if(M.clock24){const old=left;sync24();if(left>old+1000){buzz();marks.clear()}render();return}const now=performance.now(),dt=now-last;last=now;if(dt>5000){running=false;musLink();render();saveProgress();toast('画面の中断を検出したため一時停止しました。残り時間を確認して再開してください。');return}advance(dt)},100);
-async function toggle(){if(!entered||$('settings').open)return;if(M.clock24){if(running){running=false;render()}else{sync24();running=true;render();audioOn();keepAwake()}return}if(introBusy){if(inStage!=='go')introAbort(false);return}if(introOn&&introFresh()&&!running){if(introRun())return}if(running){running=false;musLink();render();saveProgress();return}await audioOn();if(done)reset();const initial=introFresh();running=true;last=performance.now();if((M.h60||M.combo)&&initial)buzz(true);else tone(1180,.15,'square',.26);musLink();render();saveProgress();keepAwake()}
+async function toggle(){if(!entered||$('settings').open)return;if(M.clock24){if(running){running=false;render()}else{sync24();running=true;render();audioOn();keepAwake()}return}if(introBusy){if(inStage!=='go')introAbort(false);return}if(introOn&&introFresh()&&!running){if(introRun())return}if(running){running=false;musLink();render();saveProgress();return}await audioOn(true);if(done)reset();const initial=introFresh();running=true;last=performance.now();if((M.h60||M.combo)&&initial)buzz(true);else tone(1180,.15,'square',.26);musLink();render();saveProgress();keepAwake()}
 
 /* ── スタート演出：最初のスタートだけ、演出動画（Titanium Future Rave Remix 0:53〜1:44＋HYROX映像＋男性ボイスの10カウント）を全画面で流す。
    動画の INTRO_GO 秒＝カウント0＝曲の1:23.8（サビ頭）の瞬間にタイマーを動かし、映像を消してタイマー画面に戻す。
@@ -708,7 +747,7 @@ function introRun(){
  let p;try{p=v.play()}catch(e){p=Promise.reject(e)}
  musPauseNow();$('intro').classList.remove('gone');$('intro').classList.add('on');
  inRaf=requestAnimationFrame(introFrame);inTick=setInterval(introCheck,40);
- audioOn();
+ audioOn(true);
  Promise.resolve(p).catch(()=>{if(inStage==='go')return;introHide();introStartPlain();toast('演出の動画を再生できなかったので、そのままスタートしました。')});
  return true}
 /* タイマーを一時停止したら、まだ鳴っている演出の曲も止める */
@@ -758,17 +797,17 @@ $('mode').onclick=()=>{if(!M.clock24&&(running||round>0||left<roundMs(0)||done)&
 /* ── ボタンと画面まわり ── */
 $('start').onclick=toggle;$('skip').onclick=skip;
 $('reset').onclick=()=>{if((round>0||left<roundMs(0)||done)&&!confirm('進行状況をリセットして最初に戻しますか？'))return;reset()};
-$('sound').onclick=async()=>{if(await audioOn()){if(M.clock24){buzz();toast('4分ごとのブザーを鳴らします。音量と出力先を確認してください。');return}buzz();speak('thirty',1);speak('standby',3);speak('three',5);speak('two',6);speak('one',7);setTimeout(()=>{if(entered&&(M.h60||M.combo)&&!M.clock24)buzz(true)},8000);
- toast(voiceReady?'ベル3回 → thirty seconds → standby → three・two・one → ベル1回の順に鳴ります。声は最大音量で鳴らしています。PCと外部スピーカーの音量を上げて確認してください。':'音声を読み込めなかったため、ピッ音で代用しています。ブラウザを変えて開き直してください。')}
+$('sound').onclick=async()=>{if(await audioOn(true)){if(M.clock24){buzz();toast('4分ごとのブザーを鳴らします。音量と出力先を確認してください。');return}buzz();speak('thirty',1);speak('standby',3);speak('three',5);speak('two',6);speak('one',7);setTimeout(()=>{if(entered&&(M.h60||M.combo)&&!M.clock24)buzz(true)},8000);
+ toast(voiceReady?'ベル3回 → thirty seconds → standby → three・two・one → ベル1回の順に鳴ります。声は最大音量で鳴らしています。聞こえないときは、iPadの消音（コントロールセンターのベルの印）を切り、本体とスピーカーの音量を上げてください。':'音声を読み込めなかったため、ピッ音で代用しています。ブラウザを変えて開き直してください。')}
  else toast('音を有効にできませんでした。端末の音量・消音と出力先を確認してください。')};
 $('full').onclick=async()=>{try{const d=window.parent.document;if(d.fullscreenElement)await d.exitFullscreen();else if(d.documentElement.requestFullscreen)await d.documentElement.requestFullscreen();else toast('この端末ではブラウザの全画面表示機能を使用してください。')}catch(e){toast('全画面に切り替えられませんでした。')}};
 function playVideo(){if(!document.hidden)$('video').play().catch(()=>{})}
 $('video').addEventListener('pause',playVideo);
 window.addEventListener('focus',()=>{playVideo();keepAwake()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running&&!M.clock24){const gap=performance.now()-last;if(gap<=5000)advance(gap);running=false;musLink();render()}saveProgress()}else{if(M.clock24&&entered&&running)sync24();playVideo();keepAwake()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running&&!M.clock24){const gap=performance.now()-last;if(gap<=5000)advance(gap);running=false;musLink();render()}saveProgress()}else{if(M.clock24&&entered&&running)sync24();playVideo();keepAwake();if(entered&&ac){AU.dirty=true;const a=ac;auWait(a.suspend(),400).then(()=>{if(a===ac&&a.state!=='closed')a.resume().catch(()=>{})})}}});
 setInterval(()=>{if(entered){playVideo();keepAwake();saveProgress()}},2000);
 window.addEventListener('pagehide',saveProgress);
-if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener('devicechange',async()=>{try{if(ac)await ac.close()}catch(e){}ac=null;voice={};voiceReady=false;await audioOn();musRewire();toast('音の出力先が変わりました。「音テスト」で外部スピーカーと音量を確認してください。')});
+if(navigator.mediaDevices?.addEventListener){let dt=0;navigator.mediaDevices.addEventListener('devicechange',()=>{if(!entered)return;clearTimeout(dt);dt=setTimeout(async()=>{AU.dirty=true;const ok=await audioOn(true);musRewire();if(!ok){AU.dirty=true;auWarn(true)}toast('音の出力先が変わりました。「音テスト」で外部スピーカーと音量を確認してください。')},600)})}
 
 /* ── 目安の編集 ── */
 function editRowsRender(data){
@@ -816,4 +855,4 @@ const bin=atob('__PUBLIC_VIDEO__');let bytes=new Uint8Array(bin.length);for(let 
 $('video').src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));bytes=null;
 applyMode();playVideo();
 try{const k=localStorage.getItem(LASTMODE);if(k&&MODES[k]){const b=document.querySelector('.modebtn[data-mode="'+k+'"]');if(b)b.autofocus=true}}catch(e){}
-</script><div id="offlineStatus" role="status" style="position:fixed;bottom:6px;left:6px;z-index:200;background:#122431;color:white;padding:7px 10px;border-radius:4px;font:14px sans-serif">オフライン保存を準備中…</div><script>(async()=>{const el=document.getElementById('offlineStatus');try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw Error('非対応');const parent=window.parent,base=parent.location.href;const registration=await parent.navigator.serviceWorker.register(new URL('./sw.js',base).href);await parent.navigator.serviceWorker.ready;const cache=await parent.caches.open('hyrox-kachidoki-combo-20261225-v2');if(!await cache.match(new URL('./app-template.txt',base).href)||!await cache.match(new URL('../index.html',base).href))throw Error('保存未完了');el.textContent='オフライン保存完了';setTimeout(()=>el.style.display='none',6000)}catch(e){el.textContent='オフライン保存を確認できません。通信を確認して開き直してください。'}})();</script></body></html>
+</script><div id="auWarn" role="alert" style="display:none;position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:300;background:#ffe500;color:#000;padding:14px 26px;border-radius:8px;font:700 clamp(18px,2.4vw,40px) sans-serif;white-space:nowrap;pointer-events:none">音が止まっています。画面を1回タップしてください</div><div id="offlineStatus" role="status" style="position:fixed;bottom:6px;left:6px;z-index:200;background:#122431;color:white;padding:7px 10px;border-radius:4px;font:14px sans-serif">オフライン保存を準備中…</div><script>(async()=>{const el=document.getElementById('offlineStatus');try{if(!('serviceWorker'in navigator)||!window.isSecureContext)throw Error('非対応');const parent=window.parent,base=parent.location.href;const registration=await parent.navigator.serviceWorker.register(new URL('./sw.js',base).href);await parent.navigator.serviceWorker.ready;const cache=await parent.caches.open('hyrox-kachidoki-combo-20261226-v3');if(!await cache.match(new URL('./app-template.txt',base).href)||!await cache.match(new URL('../index.html',base).href))throw Error('保存未完了');el.textContent='オフライン保存完了';setTimeout(()=>el.style.display='none',6000)}catch(e){el.textContent='オフライン保存を確認できません。通信を確認して開き直してください。'}})();</script></body></html>
