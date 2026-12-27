@@ -1,4 +1,4 @@
-const CACHE='chiba-auto-20261227-v9';
+const CACHE='chiba-auto-20261227-v10';
 /* 12/27：開いたら必ず新しい版が出るようにした。画面の中身（PAGES）はネットを先に見て、つながらないときだけ保存した版を使う。
    映像（MEDIA）は大きいので、端末にあれば写して使い、取り直さない。映像を差し替えるときはファイル名を変える */
 const PAGES=['./','./index.html','./app-template.txt','./manifest.json'];
