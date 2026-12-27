@@ -1,0 +1,7 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>千葉タイマー 更新</title><style>body{margin:0;background:#07131d;color:#fff;font:700 20px/1.7 sans-serif;text-align:center;padding:18vh 1em}</style></head><body><p id="m">新しい版に入れ替えています…</p><script>(async()=>{const m=document.getElementById('m');try{
+/* 先に新しい中身が取れるか確かめてから、古い保存を消す。音量・自動レッスンの予定・名前の設定は消さない */
+for(const f of['./','./index.html','./app-template.txt'])if(!(await fetch(f+'?u='+Date.now(),{cache:'no-store'})).ok)throw 0;
+if('serviceWorker'in navigator)for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope===new URL('./',location.href).href)await r.unregister();
+if(window.caches)for(const k of await caches.keys())if(k.startsWith('chiba-auto-'))await caches.delete(k);
+for(const f of['./','./index.html','./app-template.txt'])await fetch(f,{cache:'reload'});
+location.replace('./')}catch(e){m.innerHTML='ネットにつながりませんでした。<br>つながっているか確かめて、もう一度開いてください。'}})()</script></body></html>
